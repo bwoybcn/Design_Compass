@@ -51,6 +51,7 @@ function chip(id){
  const p = P(id); if (!p) return '';
  return `<button type="button" class="cite" data-pt="${esc(id)}"><span class="cn">${esc(chName(p.chapter_number))}${p.pages.length ? ', ' + esc(pagesTxt(p)) : ''}</span> ${esc(p.title)}</button>`;
 }
+const endP = t => /[.?!]$/.test(t) ? t : t + '.';
 const chips = ids => `<div class="cites">${ids.filter(P).map(chip).join('')}</div>`;
 
 /* ---------- state ---------- */
@@ -155,7 +156,7 @@ function render(){
  const nowParts = [`<li><span class="pn">${esc(f.noun.charAt(0).toUpperCase() + f.noun.slice(1))}</span><span class="pw">100%</span></li>`];
  const tick = (on, t) => `<li class="${on ? 'y' : 'n'}"><span class="vh">${on ? 'Yes: ' : 'No: '}</span>${esc(t)}</li>`;
  const facts = B2 => [
-  [B2.supervision !== 'none' || f.supervised || f.live, (B2.supervision === 'full' || f.supervised) ? 'Done under supervision' : B2.supervision === 'part' ? 'Partly supervised' : f.live ? 'Done live' : 'Unsupervised'],
+  [B2.supervision !== 'none' || f.supervised || f.live, (B2.supervision === 'full' || f.supervised) ? 'Done under supervision' : B2.supervision === 'part' ? 'Partly supervised' : f.live ? 'Done live' : 'No supervised or live element'],
   [isLive(B2), 'Live questioning on the work'],
   [B2.drafts, 'Checkpoints with feedback'],
   [B2.processCrit, 'Process counts in the marks'],
@@ -186,7 +187,7 @@ function render(){
   const sep = (!on && (i === 0 || pk.includes(order[i-1]))) ? `<h4 class="alsohd">${pk.length ? 'Also possible' : 'Possible changes'}</h4>` : '';
   return sep + `<article class="panel move${on ? ' on' : ''}" id="mv-${id}">
    <div class="mtop">
-    <label class="mtog"><input type="checkbox" data-mv="${id}" ${on ? 'checked' : ''}><span class="sw" aria-hidden="true"></span><span class="vh">Include in the redesign: </span></label>
+    <label class="mtog"><input type="checkbox" data-mv="${id}" ${on ? 'checked' : ''} aria-label="Include in the redesign: ${esc(m.title)}"><span class="sw" aria-hidden="true"></span></label>
     <div class="mt"><p class="kick2">${esc(c.short)} · lowers exposure by about ${r.gain} on its own</p><h4>${esc(m.title)}</h4></div>
    </div>
    <p class="mchange"><b>Change.</b> ${esc(m.text(A))}</p>
@@ -277,7 +278,7 @@ function briefMD(){
   if (m.care) L.push(`**Watch out.** ${m.care.text}`, '');
   L.push(`**Ask.** ${m.ask}`, '', '**From the book:**');
   m.evidence.concat(m.care ? m.care.evidence : []).map(P).filter(Boolean).forEach(p => {
-   L.push(`- ${p.title}. ${citeLine(p)}.`);
+   L.push(`- ${endP(p.title)} ${citeLine(p)}.`);
    if (p.quotes[0]) L.push(`  > “${p.quotes[0].text}” (p. ${p.quotes[0].page})`);
   });
   L.push('');
@@ -297,7 +298,7 @@ function briefMD(){
 }
 function briefHTML(sNow, sAfter, pk, comp){
  const f = M.FORMATS[A.format];
- const cites = ids => `<ul class="bsrc">${ids.map(P).filter(Boolean).map(p => `<li>${esc(p.title)}. ${esc(citeLine(p))}.${p.quotes[0] ? `<blockquote>“${esc(p.quotes[0].text)}” <span>(p. ${esc(p.quotes[0].page)})</span></blockquote>` : ''}</li>`).join('')}</ul>`;
+ const cites = ids => `<ul class="bsrc">${ids.map(P).filter(Boolean).map(p => `<li>${esc(endP(p.title))} ${esc(citeLine(p))}.${p.quotes[0] ? `<blockquote>“${esc(p.quotes[0].text)}” <span>(p. ${esc(p.quotes[0].page)})</span></blockquote>` : ''}</li>`).join('')}</ul>`;
  return `<h1>Assessment stress test: ${esc(A.title || 'untitled assessment')}</h1>
   <p class="m">${esc([f.label, A.discipline, A.level, A.weight !== '' ? A.weight + '% of the module' : ''].filter(Boolean).join(' · '))}</p>
   ${A.outcome ? `<p><b>What a pass must show:</b> ${esc(A.outcome)}</p>` : ''}
