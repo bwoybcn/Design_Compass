@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design compass: research for redesigning assessment with AI</title>
+<meta name="description" content="Search, filter and pin 549 key points from Designing University Assessment for a World with Artificial Intelligence (Routledge, 2027), then take a ready-made brief into a conversation with a colleague.">
+<meta name="theme-color" content="#1a2040">
+<meta property="og:title" content="Design compass">
+<meta property="og:description" content="549 research points for redesigning university assessment in a world with AI, ready to pin, annotate and take into a meeting.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Ccircle r='10' fill='%231a2040'/%3E%3Cpath d='M0-7L2.4 0 0 1.2-2.4 0Z' fill='%23ffcf33'/%3E%3Cpath d='M0 7L2.4 0 0-1.2-2.4 0Z' fill='%23aab0cc'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+ <div class="bar in">
+  <a class="brand" href="#explore" aria-label="Design compass, home">
+   <svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M0-6.5L2.2 0 0 1.1-2.2 0Z" fill="var(--pin)"/><path d="M0 6.5L2.2 0 0-1.1-2.2 0Z" fill="currentColor" opacity=".55"/></svg>
+   Design compass
+  </a>
+  <nav aria-label="Main">
+   <a href="#explore" data-nav="explore">Explore</a>
+   <a href="#chapters" data-nav="chapters">Chapters</a>
+   <a href="#guide" data-nav="guide">Guide</a>
+   <a href="#board" data-nav="board" class="navboard">Board <b id="navcount">0</b></a>
+  </nav>
+ </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+ <!-- EXPLORE -->
+ <section id="v-explore" class="view" aria-labelledby="h-explore">
+  <div class="hero band">
+   <div class="in herogrid">
+    <div>
+     <h1 id="h-explore">Find the research to reshape an assessment for AI</h1>
+     <p class="lede">549 points from <cite>Designing University Assessment for a World with Artificial Intelligence</cite> (Routledge, 2027). Search or filter, pin what fits your colleague's assessment, then take a ready-made brief into the meeting.</p>
+     <form class="sbox" id="sf" role="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+      <label for="q" class="vh">Search the points</label>
+      <input id="q" type="search" placeholder="Try: viva, rubric, take-home essay, detection" autocomplete="off" enterkeyhint="search">
+      <button type="button" id="qclear" class="qclear" hidden aria-label="Clear search">Clear</button>
+     </form>
+     <div class="pre" role="group" aria-labelledby="pre-l"><span id="pre-l">Start from a situation</span><div id="pre"></div></div>
+    </div>
+    <figure class="cmpwrap">
+     <svg id="cmp" viewBox="-200 -200 400 400" role="group" aria-label="Lens compass. Choose one or more lenses to filter the points."></svg>
+     <figcaption>Each point is read through one main lens. Click a quadrant to filter.</figcaption>
+    </figure>
+   </div>
+  </div>
+
+  <div class="toolbar" id="toolbar">
+   <div class="in tb">
+    <div class="lensbar" role="group" aria-label="Lenses" id="lensbar"></div>
+    <div class="tbr">
+     <button class="btn" id="fbtn" type="button" aria-expanded="false" aria-controls="filters">Filters <b id="fcount" hidden></b></button>
+     <label class="vh" for="sort">Sort</label>
+     <select id="sort"><option value="rel">Best match first</option><option value="book">Book order</option><option value="lens">Grouped by lens</option></select>
+    </div>
+   </div>
+  </div>
+
+  <div class="band"><div class="in explore">
+   <aside id="filters" class="filters" aria-label="Filters">
+    <div class="fhead"><h2>Filters</h2><button class="btn sm" type="button" id="fclose">Done</button></div>
+    <fieldset><legend>Point type</legend><div class="chips" id="f-type"></div></fieldset>
+    <fieldset><legend>Written for</legend><div class="chips" id="f-aud"></div></fieldset>
+    <fieldset><legend><label for="f-ch">Chapter</label></legend><select id="f-ch"></select></fieldset>
+    <fieldset><legend>Only show points</legend>
+     <label class="tog"><input type="checkbox" id="f-prac"> with an in-practice note</label>
+     <label class="tog"><input type="checkbox" id="f-quote"> with a verbatim quote</label>
+     <label class="tog"><input type="checkbox" id="f-sec"> where the lens is secondary too</label>
+    </fieldset>
+    <fieldset><legend>Tags</legend>
+     <label class="vh" for="tagq">Find a tag</label>
+     <input id="tagq" class="tagq" type="search" placeholder="Find a tag" autocomplete="off">
+     <div class="chips" id="f-tag"></div>
+     <button class="link" id="tagAll" type="button">Show all tags</button>
+    </fieldset>
+   </aside>
+
+   <div class="results">
+    <div class="rh">
+     <h2 id="count" aria-live="polite">Loading the book…</h2>
+     <button class="link" type="button" id="copyview" hidden>Copy link to this view</button>
+    </div>
+    <div class="active" id="active"></div>
+    <div id="chban"></div>
+    <div class="grid" id="grid"></div>
+    <p id="loading" class="loading">Loading 549 points…</p>
+    <button class="btn wide" id="moreBtn" type="button" hidden>Show more</button>
+   </div>
+  </div></div>
+ </section>
+
+ <!-- CHAPTERS -->
+ <section id="v-chapters" class="view" hidden aria-labelledby="h-ch">
+  <div class="phead band"><div class="in">
+   <h1 id="h-ch">Chapters</h1>
+   <p class="lede">An introduction and 18 chapters in three parts. Each shows its central argument, how its points spread across the four lenses, and the concepts it defines.</p>
+  </div></div>
+  <div class="band"><div class="in" id="chlist"></div></div>
+ </section>
+
+ <!-- BOARD -->
+ <section id="v-board" class="view" hidden aria-labelledby="h-board">
+  <div class="phead band"><div class="in">
+   <h1 id="h-board">Conversation board</h1>
+   <p class="lede">Collect the points you want to raise with your colleague, add a line on why each matters, then copy, download, print or share the brief.</p>
+  </div></div>
+  <div class="band"><div class="in boardgrid">
+   <div>
+    <div id="sharedban"></div>
+    <label class="flabel" for="bctx">The assessment you are discussing</label>
+    <textarea id="bctx" rows="3" placeholder="For example: second-year history module, 3,000-word take-home essay, 60% of the grade"></textarea>
+    <div id="blist"></div>
+   </div>
+   <aside class="bside" aria-label="Board actions">
+    <h2>Take it to the meeting</h2>
+    <button class="btn solid" id="bcopy" type="button">Copy brief</button>
+    <button class="btn" id="bdl" type="button">Download brief (.md)</button>
+    <button class="btn" id="bprint" type="button">Print a handout</button>
+    <h2>Share</h2>
+    <label class="tog"><input type="checkbox" id="bnotes" checked> Include my notes and context</label>
+    <button class="btn" id="bshare" type="button">Copy share link</button>
+    <p class="small">The link holds the board itself. Nothing is stored on a server.</p>
+    <h2>Tidy</h2>
+    <button class="btn" id="bclear" type="button">Clear board</button>
+   </aside>
+  </div></div>
+ </section>
+
+ <!-- GUIDE -->
+ <section id="v-guide" class="view" hidden aria-labelledby="h-guide">
+  <div class="phead band"><div class="in">
+   <h1 id="h-guide">How to use the compass with a colleague</h1>
+   <p class="lede">Built for educational developers and learning designers who are helping an academic make one assessment hold up when students have generative AI.</p>
+  </div></div>
+  <div class="band"><div class="in prose">
+   <ol class="steps">
+    <li><h2>Before the meeting</h2><p>Ask for the assessment brief and its learning outcomes. Note the format, the weighting and where students could hand the work to AI. Type that into the board's context box.</p><p>Pick the closest <a href="#explore">situation</a>, then narrow with a lens. Pin five to eight points. More than that turns a conversation into a lecture.</p></li>
+    <li><h2>In the meeting</h2><p>Start with the colleague's purpose, not with AI. The philosophical points help here: what is this assessment for, and what would count as the student's own work?</p><p>Use the pedagogic and practical points to test options together. Add a note to each card as you agree or rule things out.</p></li>
+    <li><h2>Afterwards</h2><p>Copy or download the brief and send it with your notes. Each point carries its chapter and page numbers, so your colleague can read the argument in full.</p></li>
+   </ol>
+   <h2>The four lenses</h2>
+   <div class="lensdefs" id="lensdefs"></div>
+   <h2>Point types</h2>
+   <p>Each point is tagged as an argument, critique, recommendation, finding, example, definition or question. Recommendations and findings are often the quickest way into a design conversation. Critiques help when a colleague is set on a fix, such as detection software, that the book questions.</p>
+   <h2 id="about">About the content</h2>
+   <p>The points were extracted chapter by chapter from the open-access edition of the book. Titles, summaries, explanations and in-practice notes are paraphrases written for this tool. They are not the authors' words and may simplify the argument. Quotes are verbatim and were checked against the text, with book page numbers.</p>
+   <p>Read the chapter before you rely on a point, and cite the chapter, not this site.</p>
+   <h2>Privacy</h2>
+   <p>The site has no accounts, no tracking and no server. Your board, notes and filters are kept in your own browser. A share link carries the board in the link itself.</p>
+  </div></div>
+ </section>
+</main>
+
+<footer class="site band"><div class="in">
+ <p><b>Source.</b> Corbin, T., Nieminen, J. H., Tai, J., Walton, J. and Bearman, M. (eds) (2027) <cite>Designing University Assessment for a World with Artificial Intelligence</cite>. Abingdon: Routledge. <a href="https://doi.org/10.4324/9781003780700">doi.org/10.4324/9781003780700</a>. The open-access edition is licensed under <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a>.</p>
+ <p>This site is an independent, non-commercial study aid. It is not affiliated with or endorsed by the editors, the authors, CRADLE or Routledge. Summaries are paraphrases; quotes are verbatim. <a href="#guide">About the content</a>.</p>
+</div></footer>
+
+<div id="fscrim" class="scrim" hidden></div>
+
+<dialog id="pd" aria-labelledby="pd-title">
+ <div class="pdbar">
+  <button class="btn sm" type="button" id="pdprev" aria-label="Previous point">Previous</button>
+  <span id="pdpos" class="small"></span>
+  <button class="btn sm" type="button" id="pdnext" aria-label="Next point">Next</button>
+  <button class="btn sm" type="button" id="pdclose">Close</button>
+ </div>
+ <div id="pdbody" class="pdbody"></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button type="button" id="tundo" hidden>Undo</button></div>
+
+<div id="printout" aria-hidden="true"></div>
+
+<script src="data/compass-data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
