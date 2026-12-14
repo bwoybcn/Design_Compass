@@ -316,9 +316,20 @@ function md(src){
  const out = []; let list = null;
  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g, '$1<i>$2</i>');
  const close = () => { if (list){ out.push(`</${list}>`); list = null; } };
- for (const raw of String(src).split(/\r?\n/)){
-  const l = raw.trimEnd(); let m;
+ const lines = String(src).split(/\r?\n/);
+ const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+ const isRule = l => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l || '');
+ for (let i = 0; i < lines.length; i++){
+  const l = lines[i].trimEnd(); let m;
   if (!l.trim()){ close(); continue; }
+  if (l.includes('|') && isRule(lines[i + 1])){
+   close(); const head = cells(l); const rows = []; i += 2;
+   while (i < lines.length && lines[i].includes('|') && lines[i].trim()){ rows.push(cells(lines[i])); i++; }
+   i--;
+   out.push('<div class="mdtable"><table><thead><tr>' + head.map(c => `<th scope="col">${inline(c)}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + head.map((_, k) => `<td>${inline(r[k] || '')}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>');
+   continue;
+  }
   if ((m = /^(#{1,4})\s+(.*)/.exec(l))){ close(); const n = Math.min(6, m[1].length + 2); out.push(`<h${n}>${inline(m[2])}</h${n}>`); }
   else if ((m = /^\s*[-*]\s+(.*)/.exec(l))){ if (list !== 'ul'){ close(); out.push('<ul>'); list = 'ul'; } out.push(`<li>${inline(m[1])}</li>`); }
   else if ((m = /^\s*\d+[.)]\s+(.*)/.exec(l))){ if (list !== 'ol'){ close(); out.push('<ol>'); list = 'ol'; } out.push(`<li>${inline(m[1])}</li>`); }
