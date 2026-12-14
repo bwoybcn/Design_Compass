@@ -11,7 +11,9 @@ A searchable, filterable explorer of 549 key points from *Designing University A
 - **Chapters.** Each chapter shows its central argument and how its points spread across the four lenses. It also lists the chapter's key concepts, frameworks and open questions.
 - **Conversation board.** Pin points, describe the assessment and add notes. You can then copy the brief, download it as Markdown, print a handout, or copy a share link that carries the whole board.
 
-There is no server, no build step, no tracking and no AI. Boards and filters stay in the visitor's browser.
+- **Stress-test studio** (`studio/`). Describe one assessment and see how exposed it is to generative AI on six criteria drawn from the book. The studio then proposes a redesign side by side, with the reason, a caution and the book's points behind every change, and exports a brief for the academic. Cited points can be pinned straight to the board.
+
+The explorer and the studio's scoring have no server, no build step, no tracking and no AI. Boards, filters and studio answers stay in the visitor's browser. The studio can optionally call Claude Opus 5.5 through the Cloudflare Worker in `worker/` to draft a student-facing brief; that panel only appears once `studio/config.js` names the Worker's URL.
 
 ## Files
 
@@ -21,6 +23,8 @@ There is no server, no build step, no tracking and no AI. Boards and filters sta
 | `data/compass-data.js` | Shared data layer: `CompassData.load()` returns points, chapters, tags, search and citation helpers. It is reused by later tools. |
 | `data/points.json` | The 549 points (one array, one record per line) |
 | `data/book.json` | Book, section and chapter metadata |
+| `studio/` | The Stress-test studio. `model.js` holds the criteria, scoring rules and redesign moves with their cited point ids; `studio.js` is the page; `config.js` switches AI drafting on |
+| `worker/` | Optional Cloudflare Worker that holds the Anthropic API key and calls Claude for the studio. See `worker/README.md` |
 
 ### Optional AI hook
 

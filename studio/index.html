@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stress-test studio: test an assessment against AI and redesign it</title>
+<meta name="description" content="Describe an assessment, see how exposed it is to generative AI on six criteria drawn from Designing University Assessment for a World with Artificial Intelligence, and build a cited redesign brief for the academic.">
+<meta name="theme-color" content="#1a2040">
+<meta property="og:title" content="Stress-test studio">
+<meta property="og:description" content="Stress-test an assessment against AI, redesign it side by side with reasons from the research, and export a brief.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Ccircle r='10' fill='%231a2040'/%3E%3Cpath d='M-6 4A7 7 0 0 1 6 4' fill='none' stroke='%23aab0cc' stroke-width='2'/%3E%3Cpath d='M0 4L4.5-3.5' stroke='%23ffcf33' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+ <div class="bar in">
+  <a class="brand" href="../#explore" aria-label="Design compass, home">
+   <svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M0-6.5L2.2 0 0 1.1-2.2 0Z" fill="var(--pin)"/><path d="M0 6.5L2.2 0 0-1.1-2.2 0Z" fill="currentColor" opacity=".55"/></svg>
+   Design compass
+  </a>
+  <nav aria-label="Main">
+   <a href="../#explore">Explore</a>
+   <a href="../#chapters">Chapters</a>
+   <a href="./" aria-current="page">Studio</a>
+   <a href="../#guide">Guide</a>
+   <a href="../#board" class="navboard">Board <b id="navcount">0</b></a>
+  </nav>
+ </div>
+</header>
+
+<main id="main" tabindex="-1">
+ <div class="hero band">
+  <div class="in shero">
+   <div>
+    <p class="eyebrow">Stress-test studio</p>
+    <h1>Stress-test an assessment before your students do</h1>
+    <p class="lede">Describe the task. The studio shows how exposed it is to generative AI on six criteria from <cite>Designing University Assessment for a World with Artificial Intelligence</cite>, then builds a redesign side by side, with the reason and the research behind each change.</p>
+    <div class="exrow" role="group" aria-labelledby="ex-l"><span id="ex-l">Try an example</span><div id="examples"></div></div>
+   </div>
+   <ol class="steps4" aria-label="How it works">
+    <li><a href="#s-describe"><b>1</b><span>Describe the assessment</span></a></li>
+    <li><a href="#s-describe"><b>2</b><span>See the stress test</span></a></li>
+    <li><a href="#s-redesign"><b>3</b><span>Redesign it side by side</span></a></li>
+    <li><a href="#s-brief"><b>4</b><span>Export a brief for the academic</span></a></li>
+   </ol>
+  </div>
+ </div>
+
+ <!-- 1 + 2: describe and stress test -->
+ <section id="s-describe" class="band sect1" aria-labelledby="h-describe">
+  <div class="in dgrid">
+   <form id="form" class="panel form" novalidate>
+    <div class="phd">
+     <h2 id="h-describe"><span class="stepn">1</span>The assessment now</h2>
+     <button type="button" class="link" id="resetBtn">Start again</button>
+    </div>
+    <div class="row2">
+     <div><label class="flabel" for="f-title">Assessment</label><input id="f-title" type="text" placeholder="Module code and task name" autocomplete="off"></div>
+     <div><label class="flabel" for="f-disc">Discipline</label><input id="f-disc" type="text" placeholder="For example: Law" autocomplete="off"></div>
+    </div>
+    <div class="row2">
+     <div><label class="flabel" for="f-level">Level</label><select id="f-level"></select></div>
+     <div><label class="flabel" for="f-weight">Weighting <span class="opt">% of the module</span></label><input id="f-weight" type="number" min="0" max="100" step="5" inputmode="numeric"></div>
+    </div>
+    <label class="flabel" for="f-brief">The brief, as students see it <span class="opt">optional</span></label>
+    <textarea id="f-brief" rows="5" placeholder="Paste the task description. Leave out student names and other personal details."></textarea>
+    <div class="readrow"><button type="button" class="btn sm" id="readBtn">Fill answers from the brief</button><span class="small" id="readMsg">Reads the text for clues. Check each answer afterwards.</span></div>
+
+    <label class="flabel" for="f-outcome">What must a pass show? <span class="opt">the outcome it evidences</span></label>
+    <textarea id="f-outcome" rows="2" placeholder="For example: construct a historical argument from primary sources"></textarea>
+
+    <div class="row2">
+     <div><label class="flabel" for="f-format">Main format</label><select id="f-format"></select></div>
+     <div><label class="flabel" for="f-stance">AI use in the task</label><select id="f-stance"></select></div>
+    </div>
+
+    <fieldset class="seg"><legend class="flabel">Where is it done?</legend>
+     <div class="segs">
+      <label><input type="radio" name="sup" value="none"><span>Unsupervised</span></label>
+      <label><input type="radio" name="sup" value="part"><span>Partly supervised</span></label>
+      <label><input type="radio" name="sup" value="full"><span>Fully supervised</span></label>
+     </div>
+    </fieldset>
+
+    <fieldset class="checks"><legend class="flabel">The task already…</legend>
+     <div id="checks"></div>
+    </fieldset>
+   </form>
+
+   <aside class="panel test" id="test" aria-labelledby="h-test">
+    <div class="phd"><h2 id="h-test"><span class="stepn">2</span>Stress test</h2><button type="button" class="link" id="howBtn" aria-expanded="false" aria-controls="how">How it scores</button></div>
+    <div id="how" class="how" hidden>
+     <p>Each criterion runs from 0 (well protected) to 100 (very exposed), using rules written from the book’s arguments. The overall figure is a weighted mean. It is a conversation starter, not a verdict: no assessment is AI-proof, and the book argues against looking for a single fix.</p>
+    </div>
+    <div class="gwrap">
+     <div id="gauge" class="gauge"></div>
+     <div id="gsum" aria-live="polite" class="gsum"></div>
+    </div>
+    <ol class="crit" id="crit"></ol>
+   </aside>
+  </div>
+ </section>
+
+ <!-- 3: redesign -->
+ <section id="s-redesign" class="band sect3" aria-labelledby="h-redesign">
+  <div class="in">
+   <div class="rhd">
+    <div>
+     <h2 id="h-redesign"><span class="stepn">3</span>Redesign it side by side</h2>
+     <p class="sub">The studio picks the changes that lower exposure most and spread across the criteria. Switch any change on or off and the redesign and score update.</p>
+    </div>
+    <div class="ba" id="ba" aria-live="polite"></div>
+   </div>
+
+   <div class="sbs">
+    <article class="panel col now"><h3>Now</h3><div id="nowBody"></div></article>
+    <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 12h13m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <article class="panel col after"><h3>Redesigned</h3><div id="afterBody"></div></article>
+   </div>
+
+   <div class="mhd">
+    <h3>Changes and why</h3>
+    <button type="button" class="link" id="autoBtn" hidden>Go back to the suggested changes</button>
+   </div>
+   <div id="moves" class="moves"></div>
+   <div id="fallback" class="fallback"></div>
+
+   <div id="aiCard" class="panel aicard" hidden>
+    <div class="aih">
+     <div>
+      <h3>Draft the full redesign with Claude</h3>
+      <p class="small" id="aiNote">Claude Opus 5.5 writes a student-facing brief from your answers and the changes you chose, citing the book’s points. The brief and your answers are sent to Anthropic through this site’s server. Leave out personal data.</p>
+     </div>
+     <button type="button" class="btn solid" id="aiBtn">Draft with Claude</button>
+    </div>
+    <div id="aiOut" class="aiout2"></div>
+   </div>
+  </div>
+ </section>
+
+ <!-- 4: brief -->
+ <section id="s-brief" class="band sect4" aria-labelledby="h-brief">
+  <div class="in bgrid">
+   <div>
+    <h2 id="h-brief"><span class="stepn">4</span>A brief for the academic</h2>
+    <p class="sub">Everything above in two pages: the profile, the redesign, each change with its reason and sources, and questions to open the conversation.</p>
+    <div id="preview" class="panel preview" tabindex="0" aria-label="Brief preview"></div>
+   </div>
+   <aside class="panel bside" aria-label="Brief actions">
+    <h2>Take it to the meeting</h2>
+    <button class="btn solid" id="bcopy" type="button">Copy brief</button>
+    <button class="btn" id="bdl" type="button">Download brief (.md)</button>
+    <button class="btn" id="bprint" type="button">Print or save as PDF</button>
+    <h2>Keep working</h2>
+    <button class="btn" id="bboard" type="button">Pin the cited points to my board</button>
+    <button class="btn" id="bshare" type="button">Copy a link to this stress test</button>
+    <p class="small">Your answers stay in this browser. A link carries them in the link itself, so do not share one that contains personal data.</p>
+   </aside>
+  </div>
+ </section>
+</main>
+
+<footer class="site band"><div class="in">
+ <p><b>Source.</b> Corbin, T., Nieminen, J. H., Tai, J., Walton, J. and Bearman, M. (eds) (2027) <cite>Designing University Assessment for a World with Artificial Intelligence</cite>. Abingdon: Routledge. <a href="https://doi.org/10.4324/9781003780700">doi.org/10.4324/9781003780700</a>. The open-access edition is licensed under <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a>.</p>
+ <p>This studio is an independent, non-commercial study aid. It is not affiliated with or endorsed by the editors, the authors, CRADLE or Routledge. The criteria, scores and suggested changes are this tool’s own reading of the book, not the authors’ words; quotes are verbatim. Read the chapters before you rely on a point. <a href="../#guide">About the content</a>.</p>
+</div></footer>
+
+<dialog id="pd" aria-labelledby="pd-title">
+ <div class="pdbar"><span class="small" id="pdpos">Point from the book</span><a class="btn sm" id="pdopen" href="../">Open in the compass</a><button class="btn sm" type="button" id="pdclose">Close</button></div>
+ <div id="pdbody" class="pdbody"></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button type="button" id="tundo" hidden>Undo</button></div>
+<div id="printout" aria-hidden="true"></div>
+
+<script src="config.js"></script>
+<script src="../data/compass-data.js"></script>
+<script src="model.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
