@@ -3,6 +3,8 @@ name = "studio-ai-proxy"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
 
 [vars]
 # Only pages served from these origins may call the Worker (comma-separated, no trailing slash).
