@@ -242,5 +242,17 @@ fieldset.seg legend,fieldset.checks legend{margin-top:18px;padding:0 0 8px}
 /* tables in Claude's drafted brief */
 .mdtable{overflow-x:auto;margin:.6em 0 1em}
 .mdtable table{border-collapse:collapse;width:100%;font-size:.92em}
-.mdtable th,.mdtable td{border:1px solid var(--line, #d0d4de);padding:.4em .55em;text-align:left;vertical-align:top}
-.mdtable th{background:var(--soft, rgba(127,127,127,.08));font-weight:600}
+.mdtable th,.mdtable td{border:1px solid var(--line);padding:.4em .55em;text-align:left;vertical-align:top}
+.mdtable th{background:var(--bg);font-weight:600}
+
+/* brief upload */
+.upl{display:flex;align-items:center;gap:14px;margin:4px 0 6px;padding:14px 16px;border:2px dashed var(--line);border-radius:14px;background:var(--bg);transition:border-color .15s,background .15s}
+.upl.drag{border-color:var(--ped-t);background:color-mix(in srgb,var(--ped-t) 8%,var(--bg))}
+.upl.busy{opacity:.7}
+.uplic{width:30px;height:30px;flex:none;color:var(--ped-t)}
+.upltx{flex:1 1 auto;min-width:0}
+.uplh{margin:0 0 2px;font-weight:700}
+.upltx .small{margin:0}
+.upl label.btn{flex:none;cursor:pointer}
+.upl:focus-within label.btn{outline:3px solid var(--ped-t);outline-offset:2px}
+@media (max-width:560px){.upl{flex-wrap:wrap}.uplic{display:none}}

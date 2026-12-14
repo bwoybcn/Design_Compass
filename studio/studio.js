@@ -83,18 +83,124 @@ function fillForm(){
 let rt = null;
 function changed(){ save(); clearTimeout(rt); rt = setTimeout(render, 60); }
 
-$('readBtn').onclick = () => {
- if (!A.brief.trim()){ $('readMsg').textContent = 'Paste the brief first.'; $('f-brief').focus(); return; }
+/* Fill answers from the brief text. Meta fields (title, discipline, level, outcome) only fill when empty. */
+function fillFromBrief(source){
  const h = M.sniff(A.brief), before = JSON.parse(JSON.stringify(A)), marks = [];
  const take = (k, el) => { if (h[k] !== undefined && h[k] !== A[k]){ A[k] = h[k]; marks.push(el); } };
- take('format','f-format'); take('weight','f-weight'); take('stance','f-stance'); take('supervision','sup');
+ const fillEmpty = (k, el) => { if (h[k] && !String(A[k] ?? '').trim()){ A[k] = h[k]; marks.push(el); } };
+ fillEmpty('title','f-title'); fillEmpty('discipline','f-disc'); fillEmpty('level','f-level'); fillEmpty('outcome','f-outcome');
+ if (h.weight !== undefined && (A.weight === '' || A.weight == null || source === 'file')) take('weight','f-weight');
+ take('format','f-format'); take('stance','f-stance'); take('supervision','sup');
  for (const [k] of CHECKS) if (h[k] && !A[k]){ A[k] = true; marks.push('ck-' + k); }
  fillForm();
  marks.forEach(id => { const el = id === 'sup' ? document.querySelector('.segs') : $(id); if (el) el.classList.add('hinted'); });
- $('readMsg').textContent = marks.length ? `Filled ${marks.length} answer${marks.length > 1 ? 's' : ''} from the brief, highlighted below. Check them.` : 'Nothing new found in the brief. Answer the questions below.';
  changed();
- if (marks.length) toast('Answers filled from the brief', () => { A = before; fillForm(); changed(); });
+ return {n: marks.length, before};
+}
+$('readBtn').onclick = () => {
+ if (!A.brief.trim()){ $('readMsg').textContent = 'Paste the brief first.'; $('f-brief').focus(); return; }
+ const {n, before} = fillFromBrief('text');
+ $('readMsg').textContent = n ? `Filled ${n} answer${n > 1 ? 's' : ''} from the brief, highlighted below. Check them.` : 'Nothing new found in the brief. Answer the questions below.';
+ if (n) toast('Answers filled from the brief', () => { A = before; fillForm(); changed(); });
 };
+
+/* ---------- brief upload: read Word, PDF or text in the browser ---------- */
+const MAX_FILE = 15 * 1024 * 1024;
+async function unzipEntry(buf, name){
+ const dv = new DataView(buf), u8 = new Uint8Array(buf);
+ let eocd = -1;
+ for (let i = u8.length - 22; i >= Math.max(0, u8.length - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+ if (eocd < 0) throw new Error('This does not look like a Word (.docx) file.');
+ let p = dv.getUint32(eocd + 16, true); const count = dv.getUint16(eocd + 10, true);
+ const dec = new TextDecoder();
+ for (let k = 0; k < count; k++){
+  if (dv.getUint32(p, true) !== 0x02014b50) break;
+  const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+  const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+  const fname = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+  if (fname === name){
+   const start = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+   const data = u8.subarray(start, start + csize);
+   if (method === 0) return dec.decode(data);
+   if (method !== 8 || typeof DecompressionStream === 'undefined') throw new Error('This browser cannot open Word files. Save the brief as PDF or text.');
+   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+   return await new Response(stream).text();
+  }
+  p += 46 + nlen + xlen + clen;
+ }
+ throw new Error('No document text found in this Word file.');
+}
+function docxText(xml){
+ const doc = new DOMParser().parseFromString(xml, 'application/xml');
+ const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main', out = [];
+ for (const para of doc.getElementsByTagNameNS(W, 'p')){
+  let line = '';
+  for (const n of para.getElementsByTagNameNS(W, '*')){
+   if (n.localName === 't') line += n.textContent;
+   else if (n.localName === 'tab') line += ' ';
+   else if (n.localName === 'br' || n.localName === 'cr') line += '\n';
+  }
+  const num = para.getElementsByTagNameNS(W, 'numPr').length;
+  out.push((num && line.trim() ? '- ' : '') + line);
+ }
+ return out.join('\n');
+}
+let pdfjs = null;
+async function pdfText(buf){
+ if (!pdfjs){
+  pdfjs = await import(new URL('vendor/pdfjs/pdf.min.mjs', location.href).href);
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs/pdf.worker.min.mjs', location.href).href;
+ }
+ const pdf = await pdfjs.getDocument({data: new Uint8Array(buf), isEvalSupported: false}).promise;
+ const pages = [];
+ for (let i = 1; i <= Math.min(pdf.numPages, 30); i++){
+  const tc = await (await pdf.getPage(i)).getTextContent();
+  let line = '', lines = [], lastY = null;
+  for (const it of tc.items){
+   const y = it.transform ? Math.round(it.transform[5]) : lastY;
+   if (lastY !== null && y !== lastY && line.trim()){ lines.push(line); line = ''; }
+   line += it.str; lastY = y;
+  }
+  if (line.trim()) lines.push(line);
+  pages.push(lines.join('\n'));
+ }
+ return pages.join('\n\n');
+}
+async function fileText(file){
+ const name = file.name.toLowerCase();
+ if (file.size > MAX_FILE) throw new Error('That file is over 15 MB. Save just the brief as its own file.');
+ if (/\.docx$/.test(name)) return docxText(await unzipEntry(await file.arrayBuffer(), 'word/document.xml'));
+ if (/\.pdf$/.test(name) || file.type === 'application/pdf') return pdfText(await file.arrayBuffer());
+ if (/\.html?$/.test(name)) return new DOMParser().parseFromString(await file.text(), 'text/html').body.innerText || '';
+ if (/\.(doc|odt|rtf|pages)$/.test(name)) throw new Error('This file type cannot be read here. Save it as .docx, PDF or plain text and try again.');
+ return file.text();
+}
+const tidy = t => String(t).replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+async function loadFile(file){
+ if (!file) return;
+ const box = $('upl'), msg = $('uplMsg');
+ box.classList.add('busy'); msg.textContent = `Reading ${file.name}…`;
+ try {
+  const text = tidy(await fileText(file));
+  if (text.length < 20) throw new Error(/\.pdf$/i.test(file.name) ? 'No text found. It may be a scanned PDF. Paste the brief instead.' : 'No text found in that file.');
+  const prev = A.brief;
+  A.brief = text.slice(0, 20000);
+  const {n, before} = fillFromBrief('file');
+  before.brief = prev;
+  const missing = [['title','assessment name'],['discipline','discipline'],['level','level'],['outcome','what a pass must show']].filter(([k]) => !String(A[k] ?? '').trim()).map(x => x[1]);
+  msg.textContent = `Read ${file.name}${text.length > 20000 ? ' (first 20,000 characters)' : ''}. Filled ${n} answer${n === 1 ? '' : 's'}, highlighted below.` + (missing.length ? ` Still to add: ${missing.join(', ')}.` : ' Check them, then add anything it missed.');
+  toast('Brief read and answers filled', () => { A = before; fillForm(); changed(); });
+  $('f-brief').scrollTop = 0;
+ } catch(err){
+  msg.textContent = err.message || 'That file could not be read. Paste the brief instead.';
+ } finally {
+  box.classList.remove('busy'); $('f-file').value = '';
+ }
+}
+$('f-file').addEventListener('change', e => loadFile(e.target.files[0]));
+['dragenter','dragover'].forEach(ev => $('upl').addEventListener(ev, e => { e.preventDefault(); $('upl').classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => $('upl').addEventListener(ev, e => { e.preventDefault(); $('upl').classList.remove('drag'); }));
+$('upl').addEventListener('drop', e => loadFile(e.dataTransfer.files[0]));
 $('resetBtn').onclick = () => {
  const before = {A: JSON.parse(JSON.stringify(A)), picks, ai};
  A = M.blank(); picks = null; ai = null; fillForm(); changed(); $('f-title').focus();

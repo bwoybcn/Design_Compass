@@ -326,10 +326,10 @@ function sniff(text){
  if (has(/\b(viva|interactive oral|oral exam|oral assessment|interview)\b/)) out.format = 'oral';
  else if (has(/\b(invigilated|exam hall|closed[- ]book|in-person exam|examination)\b/)) out.format = 'exam';
  else if (has(/\b(osce|placement observation|practical exam|lab practical|performance)\b/)) out.format = 'practical';
- else if (has(/\b(quiz|multiple[- ]choice|mcq|online test)\b/)) out.format = 'quiz';
+ else if (has(/\b(quiz(?:zes)?|multiple[- ]choice|mcq|online test)\b/)) out.format = 'quiz';
  else if (has(/\b(portfolio|e-portfolio)\b/)) out.format = 'portfolio';
  else if (has(/\b(group project|in groups|group work|team project)\b/)) out.format = 'group';
- else if (has(/\b(code|coding|program|software|repository|github|notebook)\b/)) out.format = 'coding';
+ else if (has(/\b(coding|programming|source code|write code|software|repository|github|jupyter|notebook)\b/)) out.format = 'coding';
  else if (has(/\b(presentation|video|podcast|poster)\b/)) out.format = 'recorded';
  else if (has(/\b(reflective|reflection|reflect on|learning journal)\b/)) out.format = 'reflective';
  else if (has(/\b(essay|report|dissertation|assignment|literature review|case study)\b/)) out.format = 'essay';
@@ -346,6 +346,51 @@ function sniff(text){
  else if (has(/\b(ai|chatgpt|genai|generative)\b.{0,80}\b(permitted|allowed|may use|can use)\b/) || has(/\b(permitted|allowed|may use|can use)\b.{0,80}\b(ai|chatgpt|genai|generative)\b/)) out.stance = out.aiStatement ? 'ack' : 'parts';
  if (has(/\b(invigilated|supervised|in class|in-class|timed|exam hall)\b/) && out.format !== 'exam') out.supervision = 'part';
  if (out.format === 'exam') out.supervision = 'full';
+ Object.assign(out, sniffMeta(text));
+ return out;
+}
+
+/* Title, discipline, level and outcome from a full brief document (keeps case). */
+function sniffMeta(text){
+ const src = String(text || '').replace(/\r/g, '');
+ const lines = src.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+ const out = {}, clip = (s, n) => s.replace(/^[\s:–—-]+|[\s.;,:–—-]+$/g, '').slice(0, n).trim();
+ const field = re => { for (const l of lines){ const m = re.exec(l); if (m && clip(m[1], 200)) return clip(m[1], 200); } return ''; };
+ // title: module code + module/assessment name
+ const code = (src.match(/\b([A-Z]{2,5}[ -]?\d{3,5}[A-Z]?)\b/) || [])[1] || '';
+ const mod = field(/^(?:module(?: title| name)?|unit(?: title)?|course(?: title)?)\s*[:\-–]\s*(.+)$/i);
+ const task = field(/^(?:assessment(?: title| name| task)?|assignment(?: title)?|task(?: title)?)\s*[:\-–]\s*(.+)$/i);
+ let title = [code && !(mod + task).includes(code) ? code : '', mod, task].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+ if (!mod && !task && code){ const l = lines.find(x => x.includes(code)); if (l) title = l.slice(l.indexOf(code)).split(/[.!?](\s|$)/)[0]; }
+ if (title) out.title = clip(title, 90);
+ // discipline
+ let d = field(/^(?:discipline|subject(?: area)?|programme|program|course of study)\s*[:\-–]\s*(.+)$/i);
+ if (!d){ const m = src.match(/\b(?:School|Department|Faculty|Institute) of ([A-Z][A-Za-z&,' ]{2,60}?)(?=[\n.,;(]|\s{2}|$)/); if (m) d = m[1]; }
+ if (d) out.discipline = clip(d.replace(/^(BSc|BA|BEng|LLB|MSc|MA|MBA|MEng|PGCert|PGDip)\s*(\(Hons\))?\s*/i, ''), 60);
+ // level
+ const t = src.toLowerCase(); let lv = '';
+ const fheq = t.match(/\b(?:fheq |rqf )?level\s*([3-8])\b/);
+ if (fheq) lv = {3:0, 4:0, 5:1, 6:2, 7:3, 8:4}[fheq[1]];
+ else if (/\b(phd|doctoral|postgraduate research|pgr)\b/.test(t)) lv = 4;
+ else if (/\b(msc|m\.sc|\bma\b|mba|postgraduate taught|pgt|master'?s)\b/.test(t)) lv = 3;
+ else if (/\b(final[- ]year|year 3|third[- ]year|year three)\b/.test(t)) lv = 2;
+ else if (/\b(year 2|second[- ]year|year two)\b/.test(t)) lv = 1;
+ else if (/\b(year 1|first[- ]year|year one|foundation year|year 0)\b/.test(t)) lv = 0;
+ if (lv !== '' && lv !== undefined) out.level = LEVELS[lv];
+ // outcome: items after a learning outcomes heading, or a "will be able to" sentence
+ const hi = lines.findIndex(l => /\b(intended )?learning outcomes?\b|\bILOs?\b|\boutcomes? (assessed|covered)\b/i.test(l) && l.length < 120);
+ const items = [];
+ if (hi >= 0){
+  const inl = lines[hi].split(/outcomes?[^:]*:/i)[1]; if (inl && inl.trim().length > 15) items.push(inl);
+  for (let i = hi + 1; i < lines.length && items.length < 3; i++){
+   const l = lines[i];
+   if (/^(\d+[.)]|[-•*▪●–]|\(?[a-z]\)|lo ?\d+[:.)]?|ilo ?\d+[:.)]?)\s*/i.test(l) || /^[A-Z][a-z]+ /.test(l) && l.length > 20 && l.length < 300) items.push(l.replace(/^(\d+[.)]|[-•*▪●–]|\(?[a-z]\)|i?lo ?\d+[:.)]?)\s*/i, ''));
+   else if (items.length) break;
+   if (/^(assessment|task|brief|submission|marking|criteria|word count|deadline)\b/i.test(l)) break;
+  }
+ }
+ if (!items.length){ const m = src.replace(/\s+/g, ' ').match(/(?:will|should) be able to:?\s*(.{15,300}?[.;])/i); if (m) items.push(m[1]); }
+ if (items.length) out.outcome = (o => o.charAt(0).toUpperCase() + o.slice(1))(clip(items.slice(0, 3).map(x => clip(x, 200)).join('; '), 500) + '.');
  return out;
 }
 

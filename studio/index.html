@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,800;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/style.css">
-<link rel="stylesheet" href="studio.css?v=5">
+<link rel="stylesheet" href="studio.css?v=6">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -59,6 +59,15 @@
     <div class="phd">
      <h2 id="h-describe"><span class="stepn">1</span>The assessment now</h2>
      <button type="button" class="link" id="resetBtn">Start again</button>
+    </div>
+    <div class="upl" id="upl">
+     <svg viewBox="0 0 24 24" aria-hidden="true" class="uplic"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+     <div class="upltx">
+      <p class="uplh">Start from the brief document</p>
+      <p class="small" id="uplMsg">Upload or drop a Word, PDF or text file. The studio fills in what it can find, and you complete the rest. The file is read in your browser and is not uploaded anywhere.</p>
+     </div>
+     <label class="btn sm" for="f-file">Choose a file</label>
+     <input id="f-file" type="file" class="vh" accept=".docx,.pdf,.txt,.md,.html,.htm,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,text/plain">
     </div>
     <div class="row2">
      <div><label class="flabel" for="f-title">Assessment</label><input id="f-title" type="text" placeholder="Module code and task name" autocomplete="off"></div>
@@ -179,9 +188,9 @@
 <div id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button type="button" id="tundo" hidden>Undo</button></div>
 <div id="printout" aria-hidden="true"></div>
 
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script src="../data/compass-data.js"></script>
-<script src="model.js?v=5"></script>
-<script src="studio.js?v=5"></script>
+<script src="model.js?v=6"></script>
+<script src="studio.js?v=6"></script>
 </body>
 </html>
